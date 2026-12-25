@@ -12,22 +12,16 @@ menu.addEventListener('click', () => setMenu(!bar.classList.contains('open')));
 $('#nav').addEventListener('click', e => e.target.closest('a') && setMenu(false));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && bar.classList.contains('open')) { setMenu(false); menu.focus(); } });
 
-// Without JavaScript all seven steps stay visible; with it they become tabs.
-const tabs = $$('[role=tab]');
-const show = i => tabs.forEach((t, n) => {
-  t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1;
-  $('#step' + n).hidden = n !== i;
-});
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => show(i));
-  t.addEventListener('keydown', e => {
-    const n = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-    if (n === undefined) return;
-    e.preventDefault();
-    const k = (n + tabs.length) % tabs.length; show(k); tabs[k].focus();
-  });
-});
-if (tabs.length) show(0);
+// One step is open at a time: beside the list on wide screens, under its own title on phones.
+// Without JavaScript all seven stay visible.
+const steps = $$('.steps > button');
+const show = i => steps.forEach((b, n) => { b.setAttribute('aria-expanded', n === i); $('#step' + n).hidden = n !== i; });
+steps.forEach((b, i) => b.addEventListener('click', () => {
+  const y = b.getBoundingClientRect().top;
+  show(i);
+  scrollBy(0, b.getBoundingClientRect().top - y); // keep the tapped title in place when a step above it closes
+}));
+if (steps.length) show(0);
 
 const form = $('#form');
 if (form) {
